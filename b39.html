@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' blob:; worker-src 'self' blob:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<link id="splash" rel="stylesheet" href="./b38.css">
+<title>Relay · B3.9</title>
+<script type="module" src="./b39.js"></script>
+</head>
+<body>
+<main>
+<header><span class="brand"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg>Relay</span><span class="tag">B3.9</span></header>
+<section>
+  <h1>Start a local session</h1>
+  <p>Choose the complete Host ZIP. The game runs in this tab with a private task queue and faster pixel checks. Closing the tab ends the session.</p>
+  <div class="card">
+    <label for="host">Host archive</label>
+    <input id="host" type="file" multiple accept=".zip,.part,application/zip" disabled>
+    <div id="check" role="status">Preparing browser…</div>
+    <label for="seat">Play mode</label>
+    <select id="seat" disabled>
+      <option value="blue">Navy Lake · Agent blue</option>
+      <option value="red">Navy Lake · Agent red</option>
+      <option value="manual">Stock VS · Manual</option>
+      <option value="portable">Portable VS 048–051 · Manual</option>
+      <option value="trace">Stock VS · Read-only trace</option>
+    </select>
+    <div class="switches">
+      <label><input id="fix" type="checkbox" disabled> English corrections</label>
+      <label><input id="fast" type="checkbox" checked> Skip unchanged pixels</label>
+    </div>
+    <button id="load" disabled>Open player →</button>
+  </div>
+  <details><summary>Playing and reading the counters</summary>
+    <p>Select Start, press Enter at the CD audio notice, then click once when the story text appears. Choose Free Battle, Navy Lake and set both players to User.</p>
+    <p>On your turn, click the map and menus directly. Keep playing until the agent panel returns, then hand back the same tab. Stop ends the session.</p>
+    <p>Click the FPS counter to compare pixel checks and task scheduling in the current match. The millisecond reading measures a press to the next updated frame, before streaming.</p>
+  </details>
+</section>
+<footer><span id="env">Checking isolation</span><span>Local files only</span></footer>
+</main>
+</body>
+</html>

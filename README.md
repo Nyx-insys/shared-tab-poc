@@ -1,10 +1,10 @@
 # Relay
 
-[Open B3.8](https://nyx-insys.github.io/shared-tab-poc/b38.html) · [Open B3.7](https://nyx-insys.github.io/shared-tab-poc/b37.html) · [Open B3.6](https://nyx-insys.github.io/shared-tab-poc/b36.html) · [Run the two-input handoff check](https://nyx-insys.github.io/shared-tab-poc/)
+[Open B3.9](https://nyx-insys.github.io/shared-tab-poc/b39.html) · [Open B3.8](https://nyx-insys.github.io/shared-tab-poc/b38.html) · [Open B3.7](https://nyx-insys.github.io/shared-tab-poc/b37.html) · [Open B3.6](https://nyx-insys.github.io/shared-tab-poc/b36.html) · [Run the two-input handoff check](https://nyx-insys.github.io/shared-tab-poc/)
 
-## B3.8
+## B3.9
 
-Run the existing Host in a single desktop Chromium tab. Use **B3.8** with the updated B3.5b Host or the original B3.5 Host. The two earlier launchers accept only the original.
+Run the existing Host in a single desktop Chromium tab. Use **B3.9** or **B3.8** with the updated B3.5b Host or the original B3.5 Host. The two earlier launchers accept only the original.
 
 1. Open the player link in a top-level browser tab. Wait for **Secure · Isolated · Shared memory available**. The first visit reloads automatically to enable isolation.
 2. Choose the complete Host ZIP. The updated package (137,912,754 bytes) enables English corrections by default. Clear the box to use the original game text. The earlier package (137,896,417 bytes) uses the original text. Both size and SHA-256 must match. The small update ZIP or a repacked folder cannot be loaded directly.
@@ -22,7 +22,17 @@ Use **Navy Lake · Agent blue** for a human playing red, or **Navy Lake · Agent
 
 This is a Navy Lake test with partial agent commands and board recognition. Keep the in-game windows in their default positions. Actions played by the human do not generate agent receipts. Newly encountered summons can be listed as Unknown Natial. The launcher adapts the verified Host in tab memory. It leaves the original archive untouched.
 
-### Performance
+### B3.9 performance controls
+
+Click the **FPS counter** to open the performance window. Click **Close** to return to the map. Both switches start on in the standard player.
+
+- **Block scan** checks the RGB values of eight adjacent pixels together. It only converts changed pixels in groups that differ. A change of just one color bit is enough. The original scalar scan handles first frames and odd widths.
+- **Private queue** schedules each immediate Boxedwine step on a dedicated MessageChannel. It leaves timers, game speed and the original Emscripten runner intact. When the browser reports a hidden document, the queue holds the next step and resumes once on return. A browser without this feature uses the original scheduler.
+- **Compare modes** runs the four combinations twice in mirrored order. Each segment warms up for half a second, then samples for four seconds. The test takes about 36 seconds. Keep the same tab visible and use the same scene. The game continues to run. The test sends no game commands. Closing the window, switching turns between human and agent, cancelling, or hiding the document ends the comparison and restores the previous settings.
+
+The **B3.8 path** row uses the old scalar scan and the original immediate queue in the same running B3.9 tab. **Pixels only** and **Queue only** change one setting at a time. **Both** combines the new paths. Raw/s includes repeated emulator images. Scan ms averages the comparison and color conversion time per image. P95 ms reports the 95th percentile of gaps between browser frames with a changed game image. A lower gap generally feels smoother. Individual samples vary with the scene and available CPU. The numbers exclude the remote video stream.
+
+### Rendering and turn checks
 
 **Skip unchanged pixels** is enabled by default. The software renderer compares the pixels of each new frame, skips duplicates, and updates the rectangle containing changed pixels. Clear this option before opening the player to use the original renderer. The active seat is checked without copying the screen on each human turn. When play passes to the agent, four matching observations using the rendered image and game state are required before the panel returns.
 
@@ -48,4 +58,9 @@ If a chooser has a transfer limit, split the archive into consecutive raw slices
 
 ### Hosting
 
-Serve these files together over HTTPS or localhost. Use the explicit b38.html, b37.html or b36.html path. Each launcher has its own isolation worker. The root handoff demo has no shared state with the launchers.
+Serve the repository root over HTTPS or localhost. Open b39.html, b38.html, b37.html or b36.html directly. B3.9 reuses b38.css, display38.js and turns38.js. Keep all three files in place. Each launcher has its own isolation worker. The root handoff demo has no shared state with the launchers.
+
+
+### Regression checks
+
+Run `node check39.mjs` from the repository root with Node 24. This offline check compares the two renderers on synthetic frames, validates both runtime patches, and checks pause, resume, fallback, context restoration and resizing. The Host is only needed for a game session.
