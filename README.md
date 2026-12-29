@@ -1,8 +1,19 @@
 # Relay
 
-[Open B3.6](https://nyx-insys.github.io/shared-tab-poc/b36.html) · [Run the two-input handoff check](https://nyx-insys.github.io/shared-tab-poc/)
+[Open B3.7](https://nyx-insys.github.io/shared-tab-poc/b37.html) · [Open B3.6](https://nyx-insys.github.io/shared-tab-poc/b36.html) · [Run the two-input handoff check](https://nyx-insys.github.io/shared-tab-poc/)
 
-## B3.6
+## B3.7
+
+Use **Navy Lake · Agent blue** for a human playing red, or **Navy Lake · Agent red** for a human playing blue. Both seats must be set to User inside the game.
+
+- **Your turn** hides the entire agent panel. Click the unit under the yellow arrow, then its own tile to stay or a reachable tile to move. Use the game's command menu. Right-click cancels a selection where the game allows it. If the same side acts again, keep playing.
+- **Agent turn** restores the panel after the next actor has been checked against the game screen. Return control of the **same tab** to the agent. A new tab or reload starts a different session.
+- The agent verifies the current actor, selects **Enable agent**, previews an action, then presses the matching outlined Commit once. Check for the corresponding confirmed receipt before proceeding. Direct clicks are reserved for the human side.
+- Window changes clear a pending preview. The agent must wait for a stable position and enable the current actor again. There is no automatic retry. If a delivered press is uncertain, stop and inspect the result.
+
+This is a Navy Lake test with partial agent commands and board recognition. Keep the in-game windows in their default positions. Actions played by the human do not generate agent receipts. Newly encountered summons can be listed as Unknown Natial. The launcher adapts the verified Host in tab memory. It leaves the original archive untouched.
+
+### Starting either version
 
 The launcher runs an existing B3.5 Host bundle in a single browser tab. This repository contains the loader and isolation worker. Bring your own unmodified Host archive. No Python server, account, download service or tunnel is needed to play.
 
@@ -11,7 +22,7 @@ The launcher runs an existing B3.5 Host bundle in a single browser tab. This rep
 3. Choose a mode and select **Open player**, then **Start**. Press Enter on the CD audio warning, wait through the logo and click once when the illustrated story text appears. Select **Free Battle**.
 4. Keep this same tab open. **Stop**, reload or closing the tab ends the session. A fresh launch needs the archive again.
 
-### Modes
+### B3.6 modes
 
 - **Navy Lake · Agent blue or red** uses the original guarded controls. Choose Navy Lake, keep Estana on User and set Algiros to User. Select **Ready · both User**. At the first turn, check blue u1, revision 1, zero deliveries and 120/120 MP. Enable the active side for this turn. Preview one action, check actor, destination and cost, then click its outlined Commit once. Wait for a matching confirmed receipt. A new turn needs fresh approval. The action list and board coverage are partial.
 - **Stock VS · Manual** uses the original game controls. **Portable VS** replaces slots 048–051 in memory for manual play. **Stock VS · Read-only trace** adds observation without the agent panel.
@@ -25,4 +36,4 @@ If a browser file chooser has a per-transfer limit, the loader also accepts cons
 
 ### Hosting
 
-Publish these files unchanged together at one HTTPS path, or serve this directory on localhost. Use the explicit b36.html path. The separate handoff demo at the repository root remains independent. Its tab code is local to that page load. It does not synchronize sessions across devices.
+Publish these files unchanged together at one HTTPS path, or serve this directory on localhost. Use the explicit b37.html or b36.html path. Both use b36.css. Each launcher has its own isolation worker. The separate handoff demo at the repository root remains independent. Its tab code is local to that page load. It does not synchronize sessions across devices.
