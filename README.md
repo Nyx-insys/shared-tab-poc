@@ -1,10 +1,31 @@
 # Relay
 
-[Open B3.9](https://nyx-insys.github.io/shared-tab-poc/b39.html) · [Open B3.8](https://nyx-insys.github.io/shared-tab-poc/b38.html) · [Open B3.7](https://nyx-insys.github.io/shared-tab-poc/b37.html) · [Open B3.6](https://nyx-insys.github.io/shared-tab-poc/b36.html) · [Run the two-input handoff check](https://nyx-insys.github.io/shared-tab-poc/)
+[Open B4.0](https://nyx-insys.github.io/shared-tab-poc/b40.html) · [Open B3.9](https://nyx-insys.github.io/shared-tab-poc/b39.html) · [Open B3.8](https://nyx-insys.github.io/shared-tab-poc/b38.html) · [Open B3.7](https://nyx-insys.github.io/shared-tab-poc/b37.html) · [Open B3.6](https://nyx-insys.github.io/shared-tab-poc/b36.html) · [Run the two-input handoff check](https://nyx-insys.github.io/shared-tab-poc/)
 
-## B3.9
+## B4.0
 
-Run the existing Host in a single desktop Chromium tab. Use **B3.9** or **B3.8** with the updated B3.5b Host or the original B3.5 Host. The two earlier launchers accept only the original.
+Open **B4.0** in desktop Chromium, choose the complete Host ZIP, select **Navy Lake · Agent blue** and follow the shared setup below. The human plays red. For the opposite seats, choose **Agent red**. There is no transfer of a running match between launchers. Leave the tab open to keep playing.
+
+### Performance controls
+
+Click the FPS counter during a match. **Close** returns to the same board. The counter shows changed images picked up by the browser. No interpolation, time scaling, frame cap or intentional frame skipping is applied.
+
+- **SIMD scan** compares 16 XRGB pixels at a time at the start of Boxedwine's software presentation routine. Unchanged groups require no write. If the entire image is unchanged, the presenter returns without a canvas update. Changed groups are converted to RGBA in a private buffer. The scan reads the original WebAssembly memory directly and writes only to the display cache. The first image and resizes refresh the whole cache. If multiple memories or SIMD are unavailable, B3.9's JavaScript comparison remains usable.
+- **Input priority** raises the priority of the next Boxedwine step after a real input. The step returns to normal priority before running. A hidden document holds the next step until visible again. Switching this off restores the B3.9 private queue. The same queue is the fallback when prioritized tasks are unavailable.
+- **Game sound** is on by default. Aligned samples are copied to the ring buffer in one or two runs. The 10 ms maintenance timer stops when the last audio device closes. For a separate silent session, clear **Game sound** before opening the player. This disables Boxedwine audio at launch. It cannot be changed during a match. The CD audio notice can still appear.
+- **Compare modes** tests the B3.9 scan and queue, each new feature separately, then the combined configuration in two mirrored passes. The eight segments each warm up for 0.5 s and measure for 4 s. All use the same B4.0 audio handling, turn checker and scene. The test restores the previous settings on completion or cancellation. Changing turns, closing the panel or hiding the tab cancels the run.
+
+Keep the board and input pattern consistent. A cursor moving across a still map can raise the FPS count. Check camera motion separately. Raw/s counts every emulator image, RGB/s counts images with changed pixels, and rAF/s counts browser animation callbacks. Scan ms is the mean scan and conversion time per emulator image. P95 ms measures long gaps between updated browser frames. These measurements exclude the stream to your device.
+
+### Compatibility and tests
+
+B4.0 uses b38.css, display38.js, engine39.js and turns39.js from the previous releases. Only b40.html is in the new isolation worker's scope. A transient MP read during map creation can be retried before the first confirmed position. Delivery and actor checks still apply. No game action is retried.
+
+Run `node check40.mjs` with Node 24 for pixel, audio and scheduling regression tests. The tests need no Host. The browser loads the small compiled scan from scan40.js to keep network connections disabled. To reproduce it, run `node build40.mjs /path/to/wat2wasm` using WABT 1.0.39. Only the supplied scan40.wat source is compiled.
+
+## Shared setup for B4.0, B3.9 and B3.8
+
+Run the existing Host in a single desktop Chromium tab. Use **B4.0**, **B3.9** or **B3.8** with the updated B3.5b Host or the original B3.5 Host. The two earlier launchers accept only the original.
 
 1. Open the player link in a top-level browser tab. Wait for **Secure · Isolated · Shared memory available**. The first visit reloads automatically to enable isolation.
 2. Choose the complete Host ZIP. The updated package (137,912,754 bytes) enables English corrections by default. Clear the box to use the original game text. The earlier package (137,896,417 bytes) uses the original text. Both size and SHA-256 must match. The small update ZIP or a repacked folder cannot be loaded directly.
@@ -59,7 +80,7 @@ If a chooser has a transfer limit, split the archive into consecutive raw slices
 
 ### Hosting
 
-Serve the repository root over HTTPS or localhost. Open b39.html, b38.html, b37.html or b36.html directly. B3.9 reuses b38.css and display38.js. Keep both files in place. Each launcher has its own isolation worker. The root handoff demo has no shared state with the launchers.
+Serve the repository root over HTTPS or localhost. Open b40.html, b39.html, b38.html, b37.html or b36.html directly. B3.9 reuses b38.css and display38.js. Keep both files in place. Each launcher has its own isolation worker. The root handoff demo has no shared state with the launchers.
 
 
 ### Regression checks
