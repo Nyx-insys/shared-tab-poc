@@ -20,7 +20,8 @@ export const meterStyle=`
 #meter39 tr>:first-child{text-align:left}
 #meter39 tbody tr:last-child>*{color:#a6f2d9}
 #meter39 #progress39{margin-left:10px;color:#a6f2d9;font-size:13px}
-#meter39 #live39{font:13px/1.5 ui-monospace,monospace;color:#a6f2d9}
+/* The live row must stay still while the user presses Compare modes. */
+#meter39 #live39{font:13px/1.5 ui-monospace,monospace;color:#a6f2d9;min-height:3em;white-space:pre-line}
 @media(max-width:560px){.human38 #turn38{font-size:12px}.human38 #perf38{display:inline-block;margin:0;flex-basis:14ch;font-size:11px}}
 `;
 
@@ -162,7 +163,7 @@ export function meter(config) {
       if(button.textContent!==next)button.textContent=next;
       if(!box.hidden){
         const [,raw,rgb,raf,scan]=summary(live);
-        byId("live39").textContent="Updates "+fps+"/s · Raw "+raw+"/s · RGB "+rgb+"/s · rAF "+raf+"/s · Scan "+scan+" ms";
+        byId("live39").textContent="Updates "+fps+"/s · rAF "+raf+"/s · Scan "+scan+" ms\nRaw "+raw+"/s · RGB "+rgb+"/s";
       }
       live=collection();start=now;
     }
