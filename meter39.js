@@ -3,7 +3,7 @@
 export const meterStyle=`
 #perf38{margin:0 6px;padding:4px 6px;border-color:#486577;flex:0 0 18ch;white-space:nowrap;text-align:center;font:600 13px/1.2 ui-monospace,monospace;color:#bcdae5;cursor:pointer}
 #perf38:hover,#perf38[aria-expanded=true]{color:#a6f0dc;border-color:#79d6bc;background:#183933}
-#meter39{position:fixed;z-index:100;right:12px;top:56px;box-sizing:border-box;width:min(450px,calc(100vw - 24px));max-height:calc(100vh - 67px);overflow:auto;background:#142536;color:#eef5fa;border:1px solid #4e6d82;border-radius:12px;box-shadow:0 10px 34px #08111daf;padding:16px;font:14px/1.45 system-ui,sans-serif}
+#meter39{position:fixed;z-index:100;right:12px;top:56px;box-sizing:border-box;width:min(536px,calc(100vw - 24px));max-height:calc(100vh - 67px);overflow:auto;background:#142536;color:#eef5fa;border:1px solid #4e6d82;border-radius:12px;box-shadow:0 10px 34px #08111daf;padding:16px;font:14px/1.45 system-ui,sans-serif}
 .human38 #meter39{top:39px}
 #meter39[hidden]{display:none!important}
 #meter39 .top39{background:none;padding:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -35,15 +35,16 @@ export function guardMeter(){
 
 const names=["B3.8 path","Pixels only","Queue only","Both"];
 const order=[0,1,3,2,2,3,1,0];
-function collection(){return {ms:0,updates:0,raw:0,scan:0,raf:0,gaps:[]}}
+function collection(){return {ms:0,updates:0,changes:0,raw:0,scan:0,raf:0,gaps:[]}}
 function combine(all,part){
-  for(const key of ["ms","updates","raw","scan","raf"])all[key]+=part[key];
+  for(const key of ["ms","updates","changes","raw","scan","raf"])all[key]+=part[key];
   all.gaps.push(...part.gaps);
 }
 function summary(s){
-  if(!s.ms) return ["—","—","—","—"];
+  if(!s.ms) return Array(6).fill("—");
   const gaps=s.gaps.slice().sort((a,b)=>a-b);
-  return [(1000*s.updates/s.ms).toFixed(1),(1000*s.raw/s.ms).toFixed(1),
+  const rate=n=>(1000*n/s.ms).toFixed(1);
+  return [rate(s.updates),rate(s.raw),rate(s.changes),rate(s.raf),
     s.raw?(s.scan/s.raw).toFixed(2):"—",
     gaps.length?String(Math.round(gaps[Math.ceil(gaps.length*0.95)-1])):"—"];
 }
@@ -65,15 +66,15 @@ export function meter(config) {
   <p id="live39">Waiting for the first frames…</p>
   <div class="choices"><button id="blocks39">Block scan</button><button id="queue39">Private queue</button></div>
   <button id="compare39">Compare modes</button><span role="status" id="progress39">Ready</span>
-  <table><thead><tr><th>Mode</th><th>FPS</th><th>Raw/s</th><th>Scan ms</th><th>P95 ms</th></tr></thead><tbody></tbody></table>
+  <table><thead><tr><th>Mode</th><th>FPS</th><th>Raw/s</th><th>RGB/s</th><th>rAF/s</th><th>Scan ms</th><th>P95 ms</th></tr></thead><tbody></tbody></table>
   <p id="explain39">Each mode runs twice in reverse order. Keep the same scene for about 36 seconds. The test restores your settings.</p>
-  <p>FPS counts browser frames with changed pixels. Raw/s counts all emulator images. Scan shows the mean time per image. P95 shows the 95th percentile of gaps between updates. Streaming delay is excluded.</p>`;
+  <p>FPS counts browser frames with changed pixels. Raw/s counts all emulator images, RGB/s those with pixel changes. rAF/s counts browser animation callbacks. Scan shows the mean time per image. P95 shows the 95th percentile of gaps between updates. Streaming delay is excluded.</p>`;
   document.body.append(box);
   const block=byId("blocks39"),queue=byId("queue39"),compare=byId("compare39"),progress=byId("progress39");
   const rows=names.map(name=>{
     const tr=box.querySelector("tbody").insertRow();
     const th=document.createElement("th");th.scope="row";th.textContent=name;tr.append(th);
-    return Array.from({length:4},()=>tr.insertCell());
+    return Array.from({length:6},()=>tr.insertCell());
   });
   const show=(i,s)=>summary(s).forEach((v,j)=>{rows[i][j].textContent=v;});
   rows.forEach((_,i)=>show(i,collection()));
@@ -142,6 +143,7 @@ export function meter(config) {
     if(test && document.body.classList.contains("human38")!==test.manual)finish("Turn changed");
     live.raf++;
     const sample=test?.part;
+    if(sample)sample.raf++;
     if(dirty) {
       if(last)live.gaps.push(now-last);
       live.updates++;
@@ -159,8 +161,8 @@ export function meter(config) {
       const next=fps+" FPS"+(delay==null?"":" · "+Math.round(delay)+" ms");
       if(button.textContent!==next)button.textContent=next;
       if(!box.hidden){
-        const [,raw,scan]=summary(live);
-        byId("live39").textContent="Updates "+fps+"/s · Raw "+raw+"/s · Scan "+scan+" ms";
+        const [,raw,rgb,raf,scan]=summary(live);
+        byId("live39").textContent="Updates "+fps+"/s · Raw "+raw+"/s · RGB "+rgb+"/s · rAF "+raf+"/s · Scan "+scan+" ms";
       }
       live=collection();start=now;
     }
@@ -188,7 +190,8 @@ export function meter(config) {
   return (ms,changed)=>{
     if(!active){active=true;start=performance.now();controls();requestAnimationFrame(tick)}
     live.raw++;live.scan+=ms;
-    if(test?.part){test.part.raw++;test.part.scan+=ms}
+    if(changed)live.changes++;
+    if(test?.part){test.part.raw++;test.part.scan+=ms;if(changed)test.part.changes++}
     dirty||=changed;
   };
 }

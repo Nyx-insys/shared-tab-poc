@@ -105,3 +105,17 @@ mock.relayDraw(image,0,4,4);
 assert.deepEqual(counts,[true,false,false,true,false,true,true,true]);
 assert.deepEqual(rects,[[0,0,8,2],[7,0,1,1],[0,1,1,1],[0,0,8,2],[0,0,4,4]]);
 console.log("Queue handoff, fallback, restoration and resize passed.");
+
+// Dropping the mouse highlight may change the option list while the
+// original press is still in transit. No unit or balance may change.
+const {rangePending}=await import("./turns39.js");
+for(const stage of ["move","placement"]){
+  const before={stage,actor:0,units:[{pos:[50,48]}],mp:[120,120],options:[{target:[44,48]}]};
+  const hovered={...before,options:[]};
+  assert.equal(rangePending(before,hovered),true);
+  for(const delta of [{actor:1},{mp:[104,120]},{units:[{pos:[44,48]}]},{stage:"command"}]){
+    assert.equal(rangePending(before,{...hovered,...delta}),false);
+  }
+}
+assert.equal(rangePending({stage:"turn"},{stage:"turn"}),false);
+console.log("Checked pending hover changes and conflicting board evidence.");

@@ -226,7 +226,19 @@ function replaceBlock(text,start,end,to) {
 
 // Keep the verified Host immutable. Change only the two seat boundaries
 // and how the existing event filters dispatch trusted mouse events.
+// After the press, draw() clears the hover. While Boxedwine is still
+// displaying the old range, this can remove the highlighted tile from
+// the readout. A changed list of destinations is not proof of a new stage.
+// Hold only this pre-action scene. The original outcome checks still apply.
+export function rangePending(before,scene) {
+  if (!scene || (before.stage!=="move" && before.stage!=="placement") ||
+      before.stage!==scene.stage) return false;
+  const omit=(k,v)=>k==="options"||k==="details"?undefined:v;
+  return JSON.stringify(before,omit)===JSON.stringify(scene,omit);
+}
 export function adaptBattle(text) {
+  text=swap(text,"if (same(scene, flight.before)) return;",
+    "if (same(scene, flight.before) || ("+rangePending.toString()+")(flight.before,scene)) return;");
   text=swap(text,"return { read, observe, enable, stop,",
     "return { ...("+seatBridge.toString()+")(), read, observe, enable, stop,");
   return swap(text,'!snapshot || seat !== snapshot.active','!snapshot || seat !== ai || seat !== snapshot.active');
