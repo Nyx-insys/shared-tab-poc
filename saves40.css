@@ -1,0 +1,13 @@
+#saveInput{margin:0 0 20px}
+#saveInput label span{font-weight:400;font-size:14px;color:#a4bfcd;margin-left:4px}
+#saveInput button{float:right;width:auto;padding:3px 8px;font-size:13px;background:transparent;color:#99ecd4;border:1px solid #4f657c;margin:6px 0 6px 12px}
+#saveInput button[hidden]{display:none}
+#restoreStatus{font-size:14px;margin-top:8px;min-height:1.5em;color:#a4bfcd}
+#restoreStatus.error{color:#ffbc99}
+#restoreStatus.ready{color:#99ecd4}
+@media(max-height:820px){
+  main section{margin:16px auto}
+  main header{padding:12px 0}
+  main .card{padding:18px 22px}
+  main #check,main #saveInput{margin-bottom:14px}
+}

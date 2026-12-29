@@ -1,3 +1,4 @@
+import {zip32,readSave,installSaves,saveStyle,saveHint,saveCount} from "./saves40.js";
 import {patchRuntime,installEngine} from "./engine40.js";
 import {guardMeter,meter,meterStyle} from "./meter40.js";
 import {adaptBattle,adaptControl,turnStyle} from "./turns39.js?rev=3";
@@ -102,43 +103,16 @@ async function corrections(host,portable) {
 // Reuse compressed payloads except for verified in-memory edits. Keep SAVE/ empty.
 function gameZip(host,portable,fixed) {
   const prefix="local/b0b/VMO_WIN/";
-  const parts=[], index=[];
-  let offset=0, dirSize=0, count=0;
+  const entries=new Map();
   for(const [path,entry] of host.files) {
     if(!path.startsWith(prefix)) continue;
     const name=path.slice(prefix.length);
     const item=fixed.get(name) ?? (portable && ["DATA10.DAT","DATA10.DIR"].includes(name)
       ? host.files.get("local/portable/"+name) : entry);
-    const filename=encode(name);
-    const local=new Uint8Array(30), central=new Uint8Array(46);
-    const a=new DataView(local.buffer), b=new DataView(central.buffer);
-    a.setUint32(0,0x04034b50,true);
-    a.setUint16(4,20,true);
-    a.setUint16(8,item.method,true);
-    a.setUint16(12,33,true); // 1980-01-01
-    a.setUint32(14,item.crc,true);
-    a.setUint32(18,item.raw.length,true);
-    a.setUint32(22,item.size,true);
-    a.setUint16(26,filename.length,true);
-    b.setUint32(0,0x02014b50,true);
-    b.setUint16(4,20,true);
-    central.set(local.subarray(4),6);
-    if(name.endsWith("/")) b.setUint32(38,16,true);
-    b.setUint32(42,offset,true);
-    parts.push(local,filename,item.raw);
-    index.push(central,filename);
-    offset+=local.length+filename.length+item.raw.length;
-    dirSize+=central.length+filename.length;
-    count++;
+    entries.set(name,item);
   }
-  assert(count===39,"Expected 38 files and an empty SAVE folder.");
-  const end=new DataView(new ArrayBuffer(22));
-  end.setUint32(0,0x06054b50,true);
-  end.setUint16(8,count,true);
-  end.setUint16(10,count,true);
-  end.setUint32(12,dirSize,true);
-  end.setUint32(16,offset,true);
-  return new Blob([...parts,...index,end],{type:"application/zip"});
+  assert(entries.size===39,"Expected 38 files and an empty SAVE folder.");
+  return zip32(entries);
 }
 
 // Same layout values as the offline launcher's validated English build.
@@ -185,7 +159,7 @@ async function prepare(host,seat,corrected,fast,sound) {
     extra+="const correctedEnglish = "+JSON.stringify(corrected)+";\n";
     extra+=await scripts(["guest.js","trace.js"])+"\n";
     if(agent) {
-      style+=await source("play.css")+turnStyle;
+      style+=await source("play.css")+turnStyle.replace(":not(#stop)",":not(#stop):not(#export40)");
       extra+=await host.text("panel/render.js")+"\n";
       extra+=await scripts(["english.js","request.js"])+"\n";
       extra+=adaptBattle(await source("battle.js"))+"\n"+await source("surface.js")+"\n";
@@ -217,7 +191,7 @@ async function prepare(host,seat,corrected,fast,sound) {
     if(titleTime)lastPoll=performance.now();
     byId("timer").textContent = titleTime ?`);
   if(!sound)boot=boot.replace('"AudioWorklet inactive"','"Game sound off"');
-  return {body,archives,fast,corrected,sound,styles:[await runtime("boxedwine.css"),style+meterStyle],
+  return {body,archives,fast,corrected,sound,portable,styles:[await runtime("boxedwine.css"),style+meterStyle+saveStyle],
     scripts:[await runtime("fsfs.js"),await runtime("boxedwine-shell.js"),await source("opening.js"),
       boot+"\n"+extra],wasm:await runtime("boxedwine.wasm"),main:patchRuntime(main,fast)};
 }
@@ -251,6 +225,7 @@ async function launch(player) {
   };
   for(const css of player.styles) await include("text/css",css);
   guardMeter();
+  installSaves(player,digest);
   for(const script of player.scripts) await include("text/javascript",script);
   window.Module.wasmBinary=player.wasm;
   if(player.corrected) document.querySelector("header h1").textContent+=" · EN";
@@ -260,10 +235,57 @@ async function launch(player) {
 }
 
 const fix=get("fix"), fast=get("fast"), sound=get("sound");
-let verified;
+const restore=get("restore"), clear=get("clearRestore"), note=get("restoreStatus");
+let verified,save,previous;
+function resetSave() {
+  save=undefined;
+  if(previous) {
+    mode.value=previous.mode;
+    fix.checked=previous.corrected;
+    previous=undefined;
+  }
+  mode.disabled=load.disabled=restore.disabled=!verified;
+  fix.disabled=!verified?.files.has("browser/b38-english.json");
+  clear.hidden=true;
+  note.className="";
+  note.textContent="Use a VMO save ZIP from Export saves.";
+}
+function clearSave() {
+  restore.value="";
+  resetSave();
+}
+clear.onclick=clearSave;
+restore.onchange=async()=>{
+  resetSave();
+  const file=restore.files[0];
+  if(!verified || !file)return;
+  previous={mode:mode.value,corrected:fix.checked};
+  choose.disabled=restore.disabled=fix.disabled=mode.disabled=load.disabled=true;
+  note.textContent="Checking save data…";
+  try {
+    const data=await readSave(file);
+    assert(!data.corrected || verified.files.has("browser/b38-english.json"),
+      "This save needs the B3.5b Host with English corrections.");
+    // The guarded controller verifies a new Navy Lake opening. A restored
+    // battle cannot inherit that proof or an approval from another session.
+    mode.value=data.portable?"portable":"manual";
+    fix.checked=data.corrected;
+    save=data;
+    note.className="ready";
+    note.textContent="Verified · "+saveCount(data.slots)+" · Manual play. "+saveHint(data.slots);
+    load.disabled=false;
+  }catch(error){
+    note.className="error";
+    note.textContent=error.message;
+  }finally{
+    choose.disabled=restore.disabled=false;
+    clear.hidden=false;
+  }
+};
 const parts = new Map();
 choose.onchange=async()=>{
   verified=undefined;
+  clearSave();
   fix.checked=false;
   fix.disabled=mode.disabled=load.disabled=true;
   if(!choose.files.length) return status("Select the original Host ZIP.");
@@ -290,27 +312,30 @@ choose.onchange=async()=>{
     const bytes=new Uint8Array(await new Blob(files).arrayBuffer());
     assert(await digest(bytes)===(patched?PATCH_HOST:HOST),"Archive mismatch. Select the verified Host ZIP.");
     verified=indexZip(bytes,ROOT);
-    fix.disabled=!patched;
     fix.checked=patched;
     status("Host verified · 38 game files · "+(patched?"B3.5b English available":"B3.5 original text"));
-    mode.disabled=load.disabled=false;
+    resetSave();
   }catch(err){parts.clear();choose.value="";status(err.message,true);}
   finally {choose.disabled=false;}
 };
 load.onclick=async()=>{
-  if(!verified) return;
-  choose.disabled=mode.disabled=load.disabled=fast.disabled=sound.disabled=fix.disabled=true;
+  if(!verified || load.disabled) return;
+  choose.disabled=mode.disabled=load.disabled=fast.disabled=sound.disabled=fix.disabled=restore.disabled=clear.disabled=true;
   status("Preparing the player in this tab…");
   try {
+    assert(!save || (mode.value===(save.portable?"portable":"manual") && fix.checked===save.corrected),
+      "Save edition mismatch. Reselect the save file.");
     const player=await prepare(verified,mode.value,fix.checked,fast.checked,sound.checked);
+    player.save=save;
     verified=undefined;
     choose.value="";
     await launch(player);
   }catch(err){
     if(get("check")) {
       status(err.message,true);
-      choose.disabled=mode.disabled=load.disabled=fast.disabled=sound.disabled=false;
-      fix.disabled=!verified?.files.has("browser/b38-english.json");
+      choose.disabled=load.disabled=fast.disabled=sound.disabled=restore.disabled=clear.disabled=false;
+      mode.disabled=!!save;
+      fix.disabled=!!save || !verified?.files.has("browser/b38-english.json");
     } else {
       get("status").textContent=err.message+" Reload to retry.";
       get("stop").disabled=false;

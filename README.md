@@ -4,7 +4,22 @@
 
 ## B4.0
 
-Open **B4.0** in desktop Chromium, choose the complete Host ZIP, select **Navy Lake · Agent blue** and follow the shared setup below. The human plays red. For the opposite seats, choose **Agent red**. There is no transfer of a running match between launchers. Leave the tab open to keep playing.
+Open **B4.0** in desktop Chromium, choose the complete Host ZIP, select **Navy Lake · Agent blue** and follow the shared setup below. The human plays red. For the opposite seats, choose **Agent red**.
+
+### Save and resume with ChatGPT Library
+
+**Before a break** ask ChatGPT to save VMO to Library while the cloud tab is still open. Wait for a settled turn and choose **Export saves**. The button downloads the in-game files at their last checkpoint. For a numbered Continue slot in manual Free Battle, use **System → Return to Title → Save**, choose an empty slot and wait for the title before exporting.
+
+**Wait for Library confirmation.** A download alone lives on the browser's computer. The page has no network or Library access. In a ChatGPT-controlled cloud tab the agent can capture the download, compare its size and SHA-256 with the displayed receipt and save the ZIP as a new private file alongside the Host. Keep earlier backups. With a separate desktop browser, upload the downloaded ZIP yourself.
+
+**To resume** ask ChatGPT to reopen VMO from the saved ZIP. In a fresh B4.0 tab, select the original Host, then the desired ZIP under **Restore save**. Wait for verification, select **Open player → Start** and press Enter at the CD notice.
+
+- For battle recovery (`SV080.DAT`), answer **Yes** when asked to play the battle again.
+- For a Continue slot, choose **Load Data → Yes** at the title, select the slot and choose **OK**. VMO can consume the in-game copy. The saved ZIP remains intact.
+
+Restoring selects the matching Stock or Portable edition and English setting. Corrected saves require the updated Host. **Clear save** returns to a new game. Restored games use manual controls because agent approval depends on witnessing a new match. Pending moves, menus and input permissions expire with the tab.
+
+Each timestamped `VMO-save-*.zip` contains only the edition settings and `SAVE/SVnnn.DAT` files. Use your own unmodified exports. The player checks the ZIP structure, sizes and CRCs before starting. It never merges a save into a running match. Run `node check-saves40.mjs` for offline save tests.
 
 ### Performance controls
 
@@ -64,7 +79,7 @@ The **B3.8 path** row uses the old scalar scan and the original immediate queue 
 
 ### Archive handling
 
-The ZIP stays in the browser running this tab. This repository contains the launchers, browser adapters and isolation workers. It contains no game, emulator or correction payload. The updated Host includes browser-readable correction data generated from its B3.5b Python patch. The player verifies the corrected executable and map data before starting. Original files in the archive are preserved. All changes are in memory, with no save synchronization. A remote browser needs its own copy of the ZIP.
+The ZIP stays in the browser running this tab. This repository contains the launchers, browser adapters and isolation workers. It contains no game, emulator or correction payload. The updated Host includes browser-readable correction data generated from its B3.5b Python patch. The player verifies the corrected executable and map data before starting. Original files in the archive are preserved. Changes stay in memory until you [export saves in B4.0](#save-and-resume-with-chatgpt-library). A remote browser needs its own copy of the ZIP.
 
 If a chooser has a transfer limit, split the archive into consecutive raw slices named host-000.part, host-001.part and so on. Select the parts together or individually. Reload to clear pending parts.
 

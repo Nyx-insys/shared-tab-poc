@@ -9,18 +9,25 @@
 <link rel="icon" href="data:,">
 <link id="splash" rel="stylesheet" href="./b38.css">
 <title>Relay · B4.0</title>
-<script type="module" src="./b40.js"></script>
+<link rel="stylesheet" href="./saves40.css">
+<script type="module" src="./b40.js?rev=saves1"></script>
 </head>
 <body>
 <main>
 <header><span class="brand"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg>Relay</span><span class="tag">B4.0</span></header>
 <section>
   <h1>Start a local session</h1>
-  <p>Choose the complete Host ZIP. Your game runs in this tab. A SIMD scan skips unchanged frames without copying the whole screen. Closing the tab ends the session.</p>
+  <p>Choose the complete Host ZIP. To resume, add your save ZIP from Library. Both files stay in this tab.</p>
   <div class="card">
     <label for="host">Host archive</label>
     <input id="host" type="file" multiple accept=".zip,.part,application/zip" disabled>
     <div id="check" role="status">Preparing browser…</div>
+    <div id="saveInput">
+      <label for="restore">Restore save <span>Optional</span></label>
+      <input id="restore" type="file" accept=".zip,application/zip" disabled>
+      <button id="clearRestore" type="button" hidden>Clear save</button>
+      <div id="restoreStatus" role="status">Use a VMO save ZIP from Export saves.</div>
+    </div>
     <label for="seat">Play mode</label>
     <select id="seat" disabled>
       <option value="blue">Navy Lake · Agent blue</option>
@@ -36,6 +43,10 @@
     </div>
     <button id="load" disabled>Open player →</button>
   </div>
+  <details><summary>Saving and resuming with Library</summary>
+    <p>Wait for a settled turn, then choose Export saves. For a named slot, use System → Return to Title → Save in VMO first. Ask ChatGPT to store the download in Library and wait for confirmation before leaving.</p>
+    <p>On return, load the Host and your save ZIP. After Start, press Enter at the CD notice. Accept battle recovery if offered, or use Load Data at the title. Restored games use manual controls. Agent approvals and pending moves expire with the old tab.</p>
+  </details>
   <details><summary>Playing and reading the counters</summary>
     <p>Select Start, press Enter at the CD audio notice, then click once when the story text appears. Choose Free Battle, Navy Lake and set both players to User.</p>
     <p>On your turn, click the map and menus directly. Keep playing until the agent panel returns, then hand back the same tab. Stop ends the session.</p>
