@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Shared tab test · Relay</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#15243c;background:#f4f6f9;--blue:#2251d5}
+body{max-width:976px;margin:auto;padding:0 24px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid #d6dce4;padding:20px 0}
+strong{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.7px}
+svg{color:white;background:var(--blue);border-radius:9px;padding:5px}
+code,.label,dt,dd{font:600 13px/1.4 ui-monospace,monospace}
+code,.label{letter-spacing:1px;color:#52647d}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.05em;line-height:1.1;margin:35px 0 10px}
+p{margin:0;color:#536178}
+section{display:grid;grid-template-columns:1.27fr 1fr;overflow:hidden;border:1px solid #d7dde6;border-radius:20px;margin:26px 0 18px;background:white}
+figure{margin:0;background:#112039;display:grid;place-items:center}
+canvas{width:100%;max-height:430px;aspect-ratio:5/3;display:block;outline-offset:-4px}
+canvas:focus-visible,button:focus-visible{outline:4px solid #ffb82e}
+article{padding:32px;display:flex;flex-direction:column;align-items:start;justify-content:center;gap:12px}
+article .label{color:var(--blue)}
+h2{font-size:26px;line-height:1.18;letter-spacing:-1px;margin:0}
+button{background:var(--blue);color:white;padding:13px 20px;font:inherit;font-weight:650;border:0;border-radius:10px;cursor:pointer}
+button:hover{background:#1239a7}
+button:disabled{opacity:.5}
+#hint{min-height:72px}
+#event{font:14px/1.5 ui-monospace,monospace;color:#43536c}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0}
+dl div{border:1px solid #d7dde6;background:white;border-radius:12px;padding:16px}
+dt{font:500 14px system-ui;color:#536178}
+dd{margin:7px 0 0;color:#475973}
+.ok{color:#077258}.no{color:#a13d1f}
+footer{margin:21px 0;color:#536178;font-size:13px;flex-wrap:wrap}
+@media(max-width:730px){section,dl{grid-template-columns:1fr 1fr}section{grid-template-columns:1fr}article{padding:20px}canvas{max-width:360px}#hint{min-height:0}h1{margin-top:24px}header{padding:12px 0}section{margin:16px 0}}
+</style>
+<header>
+<strong><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg>Relay</strong>
+<code id="tab">INITIALIZING</code>
+</header>
+<main>
+<h1>Shared tab test</h1>
+<p>Pass control between two people or an agent and a person. Keep this tab open.</p>
+<section>
+<figure><canvas width="1000" height="600" id="field" role="button" tabindex="-1" aria-label="Waiting for the agent" aria-disabled="true"></canvas></figure>
+<article aria-live="polite">
+<span class="label" id="step">STEP 1 / 2</span>
+<h2 id="title">Agent starts</h2>
+<p id="hint">Start the test, then hand this tab to the other person. A reload will reset the test.</p>
+<button id="start" disabled>Start handoff →</button>
+<span id="event"></span>
+</article>
+</section>
+<dl aria-label="Runtime checks">
+<div><dt>Secure context</dt><dd id="secure">Checking…</dd></div>
+<div><dt>Cross-origin isolation</dt><dd id="isolation">Checking…</dd></div>
+<div><dt>WebAssembly</dt><dd id="wasm">Checking…</dd></div>
+<div><dt>Shared memory</dt><dd id="shared">Checking…</dd></div>
+</dl>
+<footer><span id="status" role="status">Preparing browser…</span><span>Inputs stay in this tab.</span></footer>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const canvas = el("field"), ctx = canvas.getContext("2d");
+let phase = 0;
+function draw() {
+  const gold = "#ffcb62", green = "#63e3c3", blue = "#83b3ff";
+  ctx.fillStyle = "#112039";
+  ctx.fillRect(0,0,1000,600);
+  ctx.fillStyle = "#314462";
+  for(let x=20;x<1000;x+=40) for(let y=20;y<600;y+=40) ctx.fillRect(x,y,4,4);
+  ctx.setLineDash([14,14]);
+  ctx.lineWidth=5;
+  ctx.strokeStyle=phase===2?green:"#637994";
+  ctx.beginPath(); ctx.moveTo(270,266);ctx.lineTo(730,266);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(473,236);ctx.lineTo(508,266);ctx.lineTo(473,296);ctx.stroke();
+  ctx.textAlign="center";
+  function node(x,label,active,color,done) {
+    const ink=done?green:color;
+    for(const r of [130,105,87]){
+      ctx.beginPath();ctx.arc(x,266,r,0,2*Math.PI);
+      ctx.fillStyle=r===87 && (active||done)?ink:"#112039";ctx.fill();
+      ctx.lineWidth=3;ctx.strokeStyle=active?ink:(done?green:"#536884");ctx.stroke();
+    }
+    ctx.fillStyle=active||done?"#112039":"#acbcd4";
+    ctx.font="bold 72px system-ui";ctx.fillText(done?"✓":label==="AGENT"?"1":"2",x,291);
+    ctx.fillStyle=active||done?ink:"#acbcd4";ctx.font="bold 31px monospace";ctx.fillText(label,x,478);
+  }
+  node(260,"AGENT",phase===0,blue,phase>0);
+  node(740,"YOU",phase===1,gold,phase===2);
+}
+draw();
+el("start").onclick = () => {
+  if(phase===2) return location.reload();
+  if(phase!==0) return;
+  phase=1;
+  el("step").textContent="STEP 2 / 2";
+  el("title").textContent="Your turn";
+  el("hint").textContent="Click the gold circle marked 2, or press Enter. Then return control to the agent.";
+  el("start").hidden=true;
+  el("event").textContent="Agent input received";
+  canvas.setAttribute("aria-label","Confirm handoff with the gold circle");
+  canvas.setAttribute("aria-disabled","false");
+  canvas.tabIndex=0;
+  canvas.style.cursor="pointer";
+  draw();
+};
+function confirmInput(method) {
+  if(phase!==1) return;
+  phase=2;
+  el("step").textContent="STEP 2 / 2";
+  el("title").textContent="Both inputs received";
+  el("hint").textContent="Return control to the agent to verify the tab ID. Leave this page open.";
+  el("event").textContent="Agent → "+method+" · "+el("tab").textContent;
+  canvas.setAttribute("aria-disabled","true");
+  canvas.setAttribute("aria-label","Both inputs received");
+  canvas.tabIndex=-1;
+  canvas.style.cursor="default";
+  el("start").textContent="Restart test";
+  el("start").hidden=false;
+  draw();
+}
+canvas.onclick = e => {
+  const rect=canvas.getBoundingClientRect();
+  const x=1000*(e.clientX-rect.left)/rect.width, y=600*(e.clientY-rect.top)/rect.height;
+  if(Math.hypot(x-740,y-266)<=130) confirmInput("Canvas click");
+};
+document.addEventListener("keydown", e=>{
+  if(phase===1 && !e.repeat && e.key==="Enter"){e.preventDefault();confirmInput("Enter key");}
+});
+function result(id,ok,pass,fail) {
+  el(id).className=ok?"ok":"no";el(id).textContent=ok?pass:fail;
+}
+async function checkShared() {
+  if(typeof SharedArrayBuffer!=="function") return false;
+  const memory = new WebAssembly.Memory({initial:1, maximum:1, shared:true});
+  const data = new Int32Array(memory.buffer);
+  Atomics.store(data,0,41);
+  const url=URL.createObjectURL(new Blob(["onmessage=e=>{Atomics.add(new Int32Array(e.data),0,1);postMessage('done')}"],{type:"text/javascript"}));
+  let worker, timer;
+  try {
+    worker=new Worker(url);
+    return await new Promise(resolve=>{
+      timer=setTimeout(()=>resolve(false),5000);
+      worker.onerror=()=>resolve(false);
+      worker.onmessage=()=>resolve(Atomics.load(data,0)===42);
+      worker.postMessage(memory.buffer);
+    });
+  } finally {clearTimeout(timer);worker?.terminate();URL.revokeObjectURL(url);}
+}
+async function setup(){
+  result("secure",isSecureContext,"✓ Secure","Unavailable");
+  let status="Direct load";
+  if(!crossOriginIsolated && "serviceWorker" in navigator){
+    try {
+      const here=new URL(location.href);
+      const reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
+      if(here.searchParams.get("isolated")!=="1" && navigator.serviceWorker.controller?.scriptURL!==new URL("./sw.js",here).href){
+        await navigator.serviceWorker.ready;
+        here.searchParams.set("isolated","1");
+        location.replace(here);
+        return;
+      }
+      status="Worker active";
+    }catch{status="Worker unavailable";}
+  }
+  if(crossOriginIsolated && navigator.serviceWorker?.controller) status="Worker active";
+  const here=new URL(location.href);
+  if(here.searchParams.delete("isolated") || here.href!==location.href) history.replaceState(null,"",here.href);
+  result("isolation",crossOriginIsolated,"✓ Isolated","Unavailable");
+  let wasmOK=false;
+  try{
+    // A minimal Wasm module with one exported function returning i32.const 42.
+    const bytes=Uint8Array.of(0,97,115,109,1,0,0,0,1,5,1,96,0,1,127,3,2,1,0,7,5,1,1,102,0,0,10,6,1,4,0,65,42,11);
+    const {instance}=await WebAssembly.instantiate(bytes);
+    wasmOK=instance.exports.f()===42;
+  }catch{}
+  result("wasm",wasmOK,"✓ Returned 42","Failed");
+  const shared=await checkShared().catch(()=>false);
+  result("shared",shared,"✓ Worker 41 → 42","Unavailable");
+  el("status").textContent=status+" · "+document.querySelectorAll("dd.ok").length+"/4 checks passed";
+  el("tab").textContent="TAB "+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,"0").toUpperCase();
+  el("start").disabled=false;
+}
+setup().catch(()=>{el("status").textContent="Setup incomplete";el("start").disabled=false;});
+</script>
+</html>
