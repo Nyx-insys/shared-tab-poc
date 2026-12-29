@@ -18,6 +18,7 @@ Use **Navy Lake · Agent blue** for a human playing red, or **Navy Lake · Agent
 - **Your turn** hides the entire agent panel. Click the unit under the yellow arrow, then its own tile to stay or a reachable tile to move. Use the game's command menu. Right-click cancels a selection where the game allows it. If the same side acts again, keep playing.
 - **Agent turn** restores the panel after the next actor has been checked against the game screen. Return control of the **same tab** to the agent. A new tab or reload starts a different session.
 - The agent verifies the current actor, selects **Enable agent**, previews an action, then presses the matching outlined Commit once. Check for the corresponding confirmed receipt before proceeding. Direct clicks are reserved for the human side.
+- If a read fails during an outstanding action, B3.9 clears the stability count and allows up to 30 more reads within three seconds. It never repeats the press. Conflicting evidence still stops control.
 - Window changes clear a pending preview. The agent must wait for a stable position and enable the current actor again. There is no automatic retry. If a delivered press is uncertain, stop and inspect the result.
 
 This is a Navy Lake test with partial agent commands and board recognition. Keep the in-game windows in their default positions. Actions played by the human do not generate agent receipts. Newly encountered summons can be listed as Unknown Natial. The launcher adapts the verified Host in tab memory. It leaves the original archive untouched.
@@ -58,7 +59,7 @@ If a chooser has a transfer limit, split the archive into consecutive raw slices
 
 ### Hosting
 
-Serve the repository root over HTTPS or localhost. Open b39.html, b38.html, b37.html or b36.html directly. B3.9 reuses b38.css, display38.js and turns38.js. Keep all three files in place. Each launcher has its own isolation worker. The root handoff demo has no shared state with the launchers.
+Serve the repository root over HTTPS or localhost. Open b39.html, b38.html, b37.html or b36.html directly. B3.9 reuses b38.css and display38.js. Keep both files in place. Each launcher has its own isolation worker. The root handoff demo has no shared state with the launchers.
 
 
 ### Regression checks

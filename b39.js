@@ -1,6 +1,6 @@
 import {patchRuntime,installEngine} from "./engine39.js";
 import {guardMeter,meter,meterStyle} from "./meter39.js";
-import {adaptBattle,adaptControl,turnStyle} from "./turns38.js";
+import {adaptBattle,adaptControl,turnStyle} from "./turns39.js";
 // B3.9 — page-local adapter for the verified original and B3.5b Host archives.
 // Nothing selected is posted to a server, sent to a worker or written to a cache.
 const HOST = "7e4fd7d913c99c3c4095a08fbeabc1383804e6ebba8803eb29daf76f2719d36f";
@@ -228,7 +228,7 @@ async function launch(player) {
   for(const script of player.scripts) await include("text/javascript",script);
   window.Module.wasmBinary=player.wasm;
   if(player.corrected) document.querySelector("header h1").textContent+=" · EN";
-  get("environment").textContent+=" · B3.9 · Host verified"+(player.corrected?" · English corrected":"");
+  get("environment").textContent+=" · B3.9 · Transition check 2 · Host verified"+(player.corrected?" · English corrected":"");
   installEngine(window.Module,get("boxedwine-webgl-canvas-0"),player.fast,meter);
   await include("text/javascript",player.main);
 }
