@@ -1,8 +1,17 @@
 # Relay
 
-[Open B3.7](https://nyx-insys.github.io/shared-tab-poc/b37.html) · [Open B3.6](https://nyx-insys.github.io/shared-tab-poc/b36.html) · [Run the two-input handoff check](https://nyx-insys.github.io/shared-tab-poc/)
+[Open B3.8](https://nyx-insys.github.io/shared-tab-poc/b38.html) · [Open B3.7](https://nyx-insys.github.io/shared-tab-poc/b37.html) · [Open B3.6](https://nyx-insys.github.io/shared-tab-poc/b36.html) · [Run the two-input handoff check](https://nyx-insys.github.io/shared-tab-poc/)
 
-## B3.7
+## B3.8
+
+Run the existing Host in a single desktop Chromium tab. Use **B3.8** with the updated B3.5b Host or the original B3.5 Host. The two earlier launchers accept only the original.
+
+1. Open the player link in a top-level browser tab. Wait for **Secure · Isolated · Shared memory available**. The first visit reloads automatically to enable isolation.
+2. Choose the complete Host ZIP. The updated package (137,912,754 bytes) enables English corrections by default. Clear the box to use the original game text. The earlier package (137,896,417 bytes) uses the original text. Both size and SHA-256 must match. The small update ZIP or a repacked folder cannot be loaded directly.
+3. Choose a seat and select **Open player**, then **Start**. Press Enter at the CD audio warning, wait for the story illustration with text, then click once. Select **Free Battle**.
+4. For shared play, choose **Navy Lake**. Keep Estana on User, set Algiros to User and select **Ready · both User**. Keep this tab open. Stop, reload and closing the tab end the session.
+
+### Sharing a turn
 
 Use **Navy Lake · Agent blue** for a human playing red, or **Navy Lake · Agent red** for a human playing blue. Both seats must be set to User inside the game.
 
@@ -13,14 +22,23 @@ Use **Navy Lake · Agent blue** for a human playing red, or **Navy Lake · Agent
 
 This is a Navy Lake test with partial agent commands and board recognition. Keep the in-game windows in their default positions. Actions played by the human do not generate agent receipts. Newly encountered summons can be listed as Unknown Natial. The launcher adapts the verified Host in tab memory. It leaves the original archive untouched.
 
-### Starting either version
+### Performance
 
-The launcher runs an existing B3.5 Host bundle in a single browser tab. This repository contains the loader and isolation worker. Bring your own unmodified Host archive. No Python server, account, download service or tunnel is needed to play.
+**Skip unchanged pixels** is enabled by default. The software renderer compares the pixels of each new frame, skips duplicates, and updates the rectangle containing changed pixels. Clear this option before opening the player to use the original renderer. The active seat is checked without copying the screen on each human turn. When play passes to the agent, four matching observations using the rendered image and game state are required before the panel returns.
 
-1. Open the player link directly in a recent desktop Chromium tab. A service worker sets the isolation headers on the first reload. Wait for **Secure · Isolated · Shared memory available**.
-2. Select the original Host ZIP (137,896,417 bytes). File selection is local to the browser running this page. In a remote browser the file must be available to that remote browser. The page checks SHA-256 before parsing the archive or executing its scripts. Repacked ZIPs, saves, individual executables and other editions will fail verification.
-3. Choose a mode and select **Open player**, then **Start**. Press Enter on the CD audio warning, wait through the logo and click once when the illustrated story text appears. Select **Free Battle**.
-4. Keep this same tab open. **Stop**, reload or closing the tab ends the session. A fresh launch needs the archive again.
+- **FPS** counts browser animation frames that received a changed game image during the last second. A static menu can read zero. With pixel skipping disabled, updates may include repeated images.
+- **ms** measures time from the latest accepted game press to the next browser frame with an update. An unrelated animation may arrive first. This excludes stream transmission, decoding and the remote display.
+- On your turn, you can try **System → Customize → Stop background animation** to keep unit animations while reducing background activity. Keep the game windows in their original layout.
+
+### Archive handling
+
+The ZIP stays in the browser running this tab. This repository contains the launchers, browser adapters and isolation workers. It contains no game, emulator or correction payload. The updated Host includes browser-readable correction data generated from its B3.5b Python patch. The player verifies the corrected executable and map data before starting. Original files in the archive are preserved. All changes are in memory, with no save synchronization. A remote browser needs its own copy of the ZIP.
+
+If a chooser has a transfer limit, split the archive into consecutive raw slices named host-000.part, host-001.part and so on. Select the parts together or individually. Reload to clear pending parts.
+
+### Other modes
+
+**Stock VS** and **Portable VS** support manual play, and **Read-only trace** adds observations without agent input. Portable VS replaces slots 048–051 in memory.
 
 ### B3.6 modes
 
@@ -28,12 +46,6 @@ The launcher runs an existing B3.5 Host bundle in a single browser tab. This rep
 - **Stock VS · Manual** uses the original game controls. **Portable VS** replaces slots 048–051 in memory for manual play. **Stock VS · Read-only trace** adds observation without the agent panel.
 - In guarded mode keep the tab focused and the viewport stable. Losing focus, resizing, or an observation gap may stop the controls. Stop on any ambiguous receipt. Never repeat an uncertain press. For unrestricted mouse play choose a manual mode.
 
-### Archive handling
-
-The browser reuses the supplied runtime, launch scripts and compressed game entries. The layout matches the fingerprint of this one pinned build. Game and runtime files stay out of the repository. The page uses a file input with no form submission. Its content policy blocks network connections through fetch, XHR and WebSocket. Once loaded, the emulator reads its archives from memory. The isolation worker handles only navigations to the launcher. There is no save synchronization.
-
-If a browser file chooser has a per-transfer limit, the loader also accepts consecutive raw slices named host-000.part, host-001.part and so on. Select the parts together or individually. The complete reassembled file must pass the same byte count and digest. Reload to clear pending parts.
-
 ### Hosting
 
-Publish these files unchanged together at one HTTPS path, or serve this directory on localhost. Use the explicit b37.html or b36.html path. Both use b36.css. Each launcher has its own isolation worker. The separate handoff demo at the repository root remains independent. Its tab code is local to that page load. It does not synchronize sessions across devices.
+Serve these files together over HTTPS or localhost. Use the explicit b38.html, b37.html or b36.html path. Each launcher has its own isolation worker. The root handoff demo has no shared state with the launchers.

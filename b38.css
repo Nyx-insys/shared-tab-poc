@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;color:#f6f7f9;background:#0e1928}
+body{margin:0;background:radial-gradient(ellipse 75% 50% at 50% 50%,#183446,transparent);min-height:100vh}
+main{max-width:950px;margin:auto;padding:0 24px}
+header,footer,.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:700;font-size:21px;letter-spacing:-.8px}
+header{padding:20px 0;border-bottom:1px solid #344459}
+svg{background:#99ecd4;color:#101e31;padding:5px;border-radius:8px}
+.tag,footer{color:#a4bfcd;font:600 13px/1.5 ui-monospace,monospace}
+section{max-width:550px;margin:clamp(22px,6vh,72px) auto}
+h1{margin:0;font-size:clamp(30px,4.3vw,42px);line-height:1.2;letter-spacing:-.04em}
+p{margin:10px 0 20px;color:#c0cedc}
+.card{border:1px solid #395167;background:#15283b;padding:clamp(18px,3vw,30px);border-radius:16px}
+label{display:block;margin:0 0 7px;font-weight:600}
+input,select,button{display:block;width:100%;background:#0f1d2d;color:inherit;padding:12px;border:1px solid #4f657c;border-radius:8px;font:inherit;cursor:pointer}
+input{font-size:14px}
+input::file-selector-button{background:#304961;color:white;border:none;border-radius:5px;padding:8px 12px;margin-right:12px;cursor:pointer}
+button{background:#99ecd4;border:none;font-weight:700;color:#0a2420;margin-top:24px}
+button:enabled:hover{background:#bdfae9}
+:disabled{cursor:default;opacity:.56}
+#check{color:#99ecd4;font-size:14px;margin:10px 0 24px;overflow-wrap:anywhere}
+#check.error{color:#ffbc99}
+details{margin:18px 0;font-size:14px}
+summary{cursor:pointer;color:#c1d2e4}
+footer{border-top:1px solid #344459;padding:18px 0;flex-wrap:wrap;font-weight:400;font-size:12px}
+section{max-width:580px;margin:clamp(18px,4vh,52px) auto}
+.switches{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:22px}
+.switches label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin:0}
+.switches input{margin:0;accent-color:#99ecd4;width:17px;height:17px;padding:0}
+.switches label:has(input:disabled){color:#93a7b8}
